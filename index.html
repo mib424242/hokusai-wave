@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Станция Б. «Большая волна» Хокусая</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf7ed;color:#102b46;font:17px/1.48 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{width:min(1360px,93%);margin:auto;padding:21px 0 34px}
+header,footer,.head,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:2px solid #163a5a;padding-bottom:14px}header b,.k{font-size:.875rem;letter-spacing:.115em;text-transform:uppercase;color:#91421b}
+a{color:#12436a;text-underline-offset:4px}a:hover{color:#933d19}h1,h2,h3,p{margin:0}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.12;letter-spacing:-.025em}
+h1{font-size:clamp(30px,3.55vw,52px);margin:18px 0 10px}h2{font-size:clamp(24px,2.1vw,33px);margin:9px 0 18px}
+.intro{max-width:1050px;margin:0 0 23px}.body{display:grid;grid-template-columns:1.45fr 1fr;gap:clamp(19px,3vw,54px);align-items:start}
+figure{margin:0}.print{width:100%;aspect-ratio:3859/2594;overflow:hidden;background:#d9d4c6}.print img{width:100%;display:block;transform-origin:0 0}
+figcaption,footer,.light{font-size:.85rem;color:#465b68}figcaption{margin-top:9px}nav{justify-content:flex-start;gap:6px;margin-bottom:12px}
+button{color:#103456;font:inherit;cursor:pointer;background:transparent;border:1px solid #9faab0;border-radius:4px;padding:10px 14px;text-align:left;transition:background .12s}
+button:hover{background:#e8e4d7}button:focus-visible,a:focus-visible{outline:3px solid #de621c;outline-offset:3px}nav button{font-size:.93rem;font-weight:600;padding:8px 15px}
+button[aria-pressed=true],.primary{background:#143c62;color:white;border-color:#143c62}.primary:hover{background:#225984}button.success{border-color:#226453;background:#dfefe6;color:#184d39}
+button.retry{border-color:#994a22;background:#fae3cf;color:#833708}#choices{display:grid;gap:9px}.ok{color:#13553e}.wrong{color:#933e19}
+#feedback{margin:14px 0;font-size:.98rem;min-height:44px}.line{margin:0 0 14px;border-bottom:1px solid #c1c6c1;padding-bottom:11px}
+#progress{font-size:15px;font-weight:650}footer{margin-top:24px;padding-top:13px;border-top:1px solid #8397a3}footer button{padding:7px 12px;font-size:.88rem}
+#finished{border-left:4px solid #d06625;padding-left:14px;margin-top:12px}#finished p{margin:5px 0 0}#next{font-size:.98rem}
+@media(max-width:850px){.body{grid-template-columns:1fr}main{width:min(680px,92%);padding-top:15px}header a{font-size:.92rem}nav button{flex:1;padding:8px 6px;text-align:center}#feedback{min-height:0}body{font-size:16px}}
+@media(max-width:600px){nav button{flex:1 1 27%}nav button:first-child{flex-basis:45%}header b{font-size:.83rem}h1{font-size:2rem}#question{font-size:1.4rem}main{width:91%}} </style></head>
+<body><main><header><b>История искусства &nbsp; / &nbsp; Станция Б &nbsp; / &nbsp; 9 минут работы + 1 на переход</b>
+<a target="_blank" rel="noopener noreferrer" href="https://www.metmuseum.org/art/collection/search/45434">Открыть гравюру на сайте музея</a></header>
+<h1>Как устроена волна?</h1>
+<p class="intro">Рассмотри гравюру и выбери любые два фрагмента из четырёх. Если ошибёшься, прочитай подсказку и попробуй снова. </p>
+<div class="body">
+<figure><nav aria-label="Рассмотреть гравюру"><button data-point="full" aria-pressed="true">Вся гравюра</button><button data-point="crest" aria-pressed="false">Гребень</button><button data-point="foam" aria-pressed="false">Пена</button><button data-point="boat" aria-pressed="false">Лодки</button><button data-point="mount" aria-pressed="false">Фудзи</button></nav>
+<div class="print"><img id="image" alt="Волна нависла над тремя лодками. Вдали видна гора Фудзи." src="wave.jpg"></div>
+<figcaption>Кацусика Хокусай. «Большая волна в Канагаве». Около 1830–1832. Цветная ксилография. Метрополитен-музей, JP1847. Общественное достояние.</figcaption></figure>
+<section aria-label="Задание">
+<div class="line"><b id="which" class="k">Первый взгляд</b><span id="progress" role="status">Проверено 0 из 2</span></div>
+<h2 id="question">Куда ты смотришь в первую очередь?</h2>
+<div id="choices"></div>
+<div role="status" id="feedback"></div>
+<button id="next" hidden class="primary" type="button">Дальше</button>
+<div id="finished" hidden><strong>Перенеси наблюдение в маршрутный лист</strong><p>Для каждого фрагмента запиши деталь, назови приём и объясни, какое впечатление он создаёт.</p></div>
+</section>
+</div><footer><span>После записи ответов нажми «Начать заново» для следующей группы.</span><button id="restart">Начать заново</button></footer>
+</main><script>
+const el=id=>document.getElementById(id);
+const pieces={
+boat:{name:'Лодки',x:-79,y:-150,z:2.55,alt:'Гребцы в лодках у подножия волны.',
+question:'Что помогает увидеть, как тесно гребцы прижались друг к другу?',
+answers:['Ряд похожих согнутых фигур.','Одна крупная фигура на переднем плане.','Пустое место между силуэтами.'],right:0,
+hints:['','Посчитай, сколько голов ты видишь в лодке.','Проследи, где кончается одна спина и начинается другая.'],
+win:'Да. Повтор наклонённых фигур объединяет людей в плотный ряд. Что ты чувствуешь, глядя на них?'},
+mount:{name:'Фудзи',x:-174,y:-218,z:4,alt:'Треугольный силуэт Фудзи между волнами.',
+question:'Какой приём делает волну особенно большой рядом с далёкой Фудзи?',
+answers:['Симметрия двух равных силуэтов.','Одинаковая высота горы и волны.','Контраст размеров ближней волны и далёкой горы.'],right:2,
+hints:['Сравни очертания горы и волны. Они зеркальны?','Где вершина горы по отношению к гребню?',''],
+win:'Верно. Контраст масштабов усиливает впечатление от волны. Вернись к целому листу и прикрой Фудзи рукой. Что изменилось?'},
+
+crest:{name:'Гребень',z:1.74,x:-12,y:-3,alt:'Крупный план гребня. Проследи его верхнюю границу слева направо.',
+question:'Что происходит с контуром волны, если вести взгляд от левого края к гребню?',
+answers:['Он поднимается, а у вершины загибается вниз.','Он идёт прямо к правому краю листа.','Он всё время поднимается вверх.'],right:0,
+hints:['','Найди самый высокий участок волны. Сравни его с белыми кончиками справа. Они на одной высоте?','Веди взгляд дальше самой высокой точки. Где оказываются кончики пены?'],
+win:'Да. После подъёма линия поворачивает вниз. С этого места легко представить, как гребень обрушится на лодки.'},
+foam:{name:'Пена',z:3.05,x:-99,y:-44,alt:'Крупный план пены на конце гребня. Сравни очертания соседних белых выступов.',
+question:'Что общего у белых выступов пены на конце гребня?',
+answers:['Они образуют ровную полосу.','В них повторяется изгиб большой волны.','Их контуры похожи на прямые склоны горы.'],right:1,
+hints:['Проследи край пены от одного выступа до другого. Меняется ли направление линии?','','Посмотри, как загибается кончик каждого выступа. Сравни эту форму с контуром всей волны.'],
+win:'Верно. Изгиб повторяется в маленьких завитках. Взгляд перебегает от одного к другому. Такой повтор создаёт ритм.'}};
+const done=new Set();let active='full';
+function progress(){el('progress').textContent='Проверено '+Math.min(2,done.size)+' из 2';el('finished').hidden=done.size<2}
+function view(id){
+ active=id;const d=pieces[id];document.querySelectorAll('[data-point]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.point===id)));
+ el('image').style.transform=d?'translate('+d.x+'%,'+d.y+'%) scale('+d.z+')':'none';
+ el('image').alt=d?d.alt:'Волна нависла над тремя лодками. Вдали видна гора Фудзи.';
+ el('which').textContent=d?d.name:'Первый взгляд';el('choices').replaceChildren();el('feedback').textContent='';el('feedback').className='';el('next').hidden=true;
+ if(!d){el('question').textContent=done.size>=2?'Что стало заметнее после увеличения?':done.size===1?'Какую ещё деталь ты хочешь проверить?':'Куда ты смотришь в первую очередь?';
+ el('choices').textContent=done.size>=2?'Вернись к целой гравюре и проверь свою версию.':'Проведи взглядом по краю волны. Выбери один из четырёх фрагментов, чтобы рассмотреть деталь и ответить на вопрос.';progress();return}
+ el('question').textContent=d.question;
+ d.answers.forEach((s,i)=>{let b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>respond(i);el('choices').append(b)});
+ if(done.has(id))respond(d.right);progress()
+}
+function respond(n){
+ const d=pieces[active],ok=n===d.right;
+ Array.from(el('choices').children).forEach((btn,i)=>{btn.className=n===i?(ok?'success':'retry'):'';btn.disabled=ok});
+ el('feedback').className=ok?'ok':'wrong';el('feedback').textContent=ok?d.win:d.hints[n]+' Попробуй ещё раз.';
+ if(ok){done.add(active);let target='full';
+ el('next').textContent=done.size>=2?'Снова увидеть всю гравюру':'Выбрать второй фрагмент';
+ el('next').onclick=()=>view(target);el('next').hidden=false}
+ progress()
+}
+document.querySelectorAll('[data-point]').forEach(b=>b.onclick=()=>view(b.dataset.point));el('restart').onclick=()=>{done.clear();view('full')};view('full')
+</script></body></html>
